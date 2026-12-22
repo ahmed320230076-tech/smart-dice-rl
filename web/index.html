@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Smart dice: snakes and ladders where you choose the dice</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>Smart dice</h1>
+      <p>Snakes and ladders, but you choose the dice.</p>
+    </div>
+    <nav aria-label="Mode">
+      <button type="button" data-mode="solo">Solo</button>
+      <button type="button" data-mode="race">Race</button>
+      <button type="button" data-mode="rewards">Break the rewards</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="stage">
+      <svg id="board" role="img" aria-label="Game board"></svg>
+      <p class="legend" data-modes="race">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle class="you" cx="10" cy="10" r="8"/></svg>
+        You (Y)
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="them" d="M10 1 19 10 10 19 1 10Z"/></svg>
+        Other player (O)
+      </p>
+    </div>
+
+    <div class="panel">
+      <p class="intro" id="intro"></p>
+
+      <div class="options">
+        <label class="field">Board <select id="board-choice"></select></label>
+        <button type="button" id="new-board" data-modes="rewards">New random board</button>
+
+        <label class="field" data-modes="race">Play against
+          <select id="opponent">
+            <option value="rule">Rule-based player</option>
+            <option value="trained">Trained agent</option>
+            <option value="selfplay">Self-play agent</option>
+            <option value="perfect">Perfect player</option>
+          </select>
+        </label>
+        <p class="note" id="opponent-note" data-modes="race"></p>
+        <label class="field" data-modes="race">Who starts
+          <select id="starter">
+            <option value="you">You</option>
+            <option value="them">The other player</option>
+          </select>
+        </label>
+        <label class="check" data-modes="race"><input type="checkbox" id="answers"> Show the answer</label>
+
+        <label class="field wide" data-modes="rewards">
+          <span>Points per ladder: <output id="bonus-out" for="bonus"></output></span>
+          <input type="range" id="bonus" min="0" max="40" step="1">
+        </label>
+        <fieldset data-modes="rewards">
+          <legend>Gamma: how much a point is still worth one move later</legend>
+          <label><input type="radio" name="gamma" value="0.9"> 0.90</label>
+          <label><input type="radio" name="gamma" value="0.95"> 0.95</label>
+          <label><input type="radio" name="gamma" value="0.99"> 0.99</label>
+        </fieldset>
+      </div>
+
+      <div class="play">
+        <p class="stats" id="stats" data-modes="solo race"></p>
+        <p class="say" id="say" aria-live="polite" data-modes="solo race"></p>
+        <p class="answer" id="answer" aria-live="polite" data-modes="race"></p>
+        <div id="dice" role="group" aria-label="Dice. Keys 1 to 6 work too." data-modes="solo race"></div>
+
+        <div class="verdict" data-modes="rewards" aria-live="polite">
+          <p id="verdict"></p>
+          <p id="step-verdict"></p>
+        </div>
+        <p class="stats" id="laps" data-modes="rewards"></p>
+
+        <table id="result" hidden>
+          <caption>Result</caption>
+          <thead><tr><th scope="col">Player</th><th scope="col">Moves</th><th scope="col">Score</th></tr></thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="actions">
+          <button type="button" id="best" data-modes="solo">Show the best die</button>
+          <button type="button" id="watch" data-modes="solo">Watch the trained agent</button>
+          <button type="button" id="new-game" data-modes="solo race">New game</button>
+          <button type="button" id="walk" data-modes="rewards">Walk the route</button>
+        </div>
+      </div>
+
+      <p class="note" id="rules"></p>
+    </div>
+  </main>
+
+  <noscript><p>This page needs JavaScript. It runs on your computer and loads nothing from the network.</p></noscript>
+  <script src="rules.js"></script>
+  <script src="policies.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smartdice"
+version = "0.1.0"
+description = "Snakes and ladders with a chosen die: reinforcement learning with an answer key"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["numpy", "pandas", "matplotlib", "gymnasium"]
+
+[project.optional-dependencies]
+deep = ["torch", "stable-baselines3"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+smartdice = "smartdice.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "reproduction: compares exact numbers with the course notebook",
+    "deep: needs torch and stable-baselines3",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B905"]

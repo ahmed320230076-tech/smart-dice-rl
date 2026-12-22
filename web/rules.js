@@ -130,6 +130,19 @@
     return DICE.filter((die) => solution.q[row + die - 1] >= best - 1e-9);
   }
 
+  /* All best dice on this square when only `left` moves (at least 1) remain: the move limit
+     changes the answer late in a game. Backward induction with the game's rewards and gamma. */
+  function bestDiceWithin(board, square, left) {
+    const moves = moveTable(board, BRIEF, GAMMA);
+    const q = new Float64Array((board.n - 1) * 6);
+    const values = new Float64Array(board.n + 1);
+    for (let k = 0; k < left; k++) {
+      for (let i = 0; i < q.length; i++) q[i] = moves.reward[i] + moves.discount[i] * values[moves.next[i]];
+      for (let s = 1; s < board.n; s++) values[s] = Math.max(...q.subarray((s - 1) * 6, s * 6));
+    }
+    return bestDice({ q, values }, square);
+  }
+
   /* Follow a policy (policy[square] = die) from square 1 until the goal or a repeated square.
      squares[k] is the square after k moves; loopStart is null if the goal is reached, else the
      index in squares at which the endless circle begins. */
@@ -433,7 +446,7 @@
 
   const api = {
     GAMMA, DICE, WIN, DRAW, LOSS, BOARD_DATA, BRIEF, STEP_COST,
-    rewardsFor, moveLimit, transition, valueIteration, bestDice, route, lapSquares, lapsDone,
+    rewardsFor, moveLimit, transition, valueIteration, bestDice, bestDiceWithin, route, lapSquares, lapsDone,
     moveIndex, policyValue, shortestMoves, seededRandom, randomBoard, duelMove, positionIndex,
     successors, solveDuel, outcome, dieOutcomes, ruleDie, perfectDice, storedDie, chooseDie,
     newSolo, playSolo, newRace, playRace,

@@ -42,4 +42,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --test web/*.test.mjs
+      # The page test uses the runner's Google Chrome.
+      - run: node --test "web/*.test.mjs"

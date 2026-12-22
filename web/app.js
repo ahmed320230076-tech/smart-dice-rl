@@ -86,6 +86,7 @@
   const soloSolution = () => remember(`solo ${boardKey()}`, () => R.valueIteration(board));
   const duelSolution = () => remember(`duel ${boardKey()}`, () => R.solveDuel(board));
   const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const hintDice = () => R.bestDiceWithin(board, game.square, R.moveLimit(board) - game.moves);
 
   /* No waiting and no gliding, for a replayed hash. */
   function setInstant(on) {
@@ -521,7 +522,7 @@
     const best = new Array(6).fill(false);
     if (settings.mode === "race") renderAnswer(marks);
     if (settings.mode === "solo" && showBest && !game.over) {
-      for (const die of R.bestDice(soloSolution(), game.square)) {
+      for (const die of hintDice()) {
         best[die - 1] = true;
         marks[die - 1] = "Best";
       }
@@ -640,7 +641,7 @@
       if (busy || game.over) return;
       showBest = true;
       render();
-      const dice = R.bestDice(soloSolution(), game.square);
+      const dice = hintDice();
       const last = dice.pop();
       say(`The best die here is ${dice.length ? `${dice.join(", ")} or ${last}` : last}.`);
     });

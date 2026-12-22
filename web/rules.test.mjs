@@ -106,6 +106,60 @@ test("on the course boards no game scores more than the perfect player", () => {
   }
 });
 
+/* Late in a game the hint without a move limit walks past the last chance to finish. */
+test("with few moves left the best dice still reach the goal in time", () => {
+  const late = [
+    { n: "50", dice: [1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 3, 1, 1, 2, 6], square: 7, left: 5 },
+    { n: "100", dice: [3, ...Array(38).fill(4)], square: 4, left: 11 },
+  ];
+  for (const { n, dice, square, left } of late) {
+    const board = R.BOARD_DATA[n];
+    let start = R.newSolo();
+    for (const die of dice) start = R.playSolo(board, start, die).game;
+    assert.deepEqual([start.square, R.moveLimit(board) - start.moves], [square, left]);
+    const finish = (pick) => {
+      let game = start;
+      while (!game.over) game = R.playSolo(board, game, pick(game)).game;
+      return game.won;
+    };
+    const unlimited = R.valueIteration(board);
+    assert.equal(finish((game) => R.bestDice(unlimited, game.square)[0]), false, `${n} without a limit`);
+    for (const last of [false, true]) {
+      const hint = (game) => R.bestDiceWithin(board, game.square, R.moveLimit(board) - game.moves);
+      assert.ok(finish((game) => hint(game).at(last ? -1 : 0)), `${n} with the limit`);
+    }
+  }
+});
+
+test("from the start the move limit does not change the best dice on the route", () => {
+  for (const n of course) {
+    const board = R.BOARD_DATA[n];
+    const solution = R.valueIteration(board);
+    const path = R.route(board, solution.policy);
+    path.dice.forEach((_, k) => {
+      const square = path.squares[k];
+      assert.deepEqual(R.bestDiceWithin(board, square, R.moveLimit(board) - k), R.bestDice(solution, square), `${n} ${square}`);
+    });
+  }
+});
+
+test("the best dice with a few moves left equal a plain search", () => {
+  const board = R.BOARD_DATA["30"];
+  const worth = (square, die, left) => {
+    const move = R.transition(board, square, die);
+    if (move.done || left === 1) return move.reward;
+    return move.reward + R.GAMMA * Math.max(...R.DICE.map((next) => worth(move.square, next, left - 1)));
+  };
+  for (let left = 1; left <= 4; left++) {
+    for (let square = 1; square < board.n; square++) {
+      const values = R.DICE.map((die) => worth(square, die, left));
+      const best = Math.max(...values);
+      const want = R.DICE.filter((die) => values[die - 1] >= best - 1e-9);
+      assert.deepEqual(R.bestDiceWithin(board, square, left), want, `square ${square} with ${left} left`);
+    }
+  }
+});
+
 test("duel labels, plies and players", () => {
   const letters = { [R.WIN]: "W", [R.DRAW]: "D", [R.LOSS]: "L" };
   for (const n of course) {

@@ -143,6 +143,23 @@ def test_changing_boards():
     assert train(game, episodes=50).q.shape == (50, 6)
 
 
+def test_changing_boards_moves_on_the_board_it_drew():
+    boards = [random_board(50, 5, 5, random.Random(i)) for i in range(5)]
+    game = ChangingBoardsGame(boards)
+    game.seed(0)
+    drawn = []
+    for _ in range(30):
+        game.reset()
+        drawn.append(boards.index(game.board))
+        for square in range(1, 50):
+            for action in range(6):
+                game.square, game.moves = square, 0
+                state, reward, done, _ = game.step(action)
+                new, want, over, _ = transition(game.board, square, action + 1)
+                assert (state + 1, reward, done) == (new, want, over), (drawn, square, action)
+    assert len(set(drawn)) == 5 and len(drawn) > len(set(drawn))  # first draws and repeats
+
+
 def test_shaping_bonus_reaches_the_learner():
     plain = train(SoloGame(TRAP), moves=200)
     shaped = train(SoloGame(TRAP, bonus=lambda *_: 1000), moves=200)

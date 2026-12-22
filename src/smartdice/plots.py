@@ -44,6 +44,7 @@ STYLE = {
 
 
 def _save(fig, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)  # only once there is a figure to put there
     fig.savefig(path, bbox_inches="tight", metadata={"Software": None})
     plt.close(fig)
 
@@ -373,10 +374,17 @@ def unseen(out: Path, fig_dir: Path) -> None:
 FIGURES = (gap_curves, learning_rate, loops, duel, unseen)
 
 
-def make_figures(out: Path) -> None:
+def make_figures(out: Path) -> bool:
+    """Draw every figure whose CSV files are there. False if there was none."""
     fig_dir = Path(out) / "figures"
-    fig_dir.mkdir(parents=True, exist_ok=True)
+    drawn = 0
     with plt.rc_context(STYLE):
         for draw in FIGURES:
-            draw(Path(out), fig_dir)
-    print(f"figures written to {fig_dir.name}/")
+            try:
+                draw(Path(out), fig_dir)
+                drawn += 1
+            except FileNotFoundError as error:  # that experiment has not been run
+                print(f"{draw.__name__}: skipped, {Path(error.filename).name} is missing")
+    if drawn:
+        print(f"figures written to {fig_dir.name}/")
+    return drawn > 0

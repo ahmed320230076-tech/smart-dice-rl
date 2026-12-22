@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from smartdice import cli, experiments
+from smartdice import cli, experiments, report
 
 ROOT = Path(__file__).parents[1]
 QUICK_KEYS = "learning_rate,loops,rewards,duel,noise,random_dice"
@@ -99,9 +99,65 @@ def test_missing_results_give_a_clean_error(tmp_path, capsys, command):
     assert not out.exists()
 
 
-@pytest.mark.parametrize("command", ["report", "figures"])
-def test_half_finished_results_give_a_clean_error(tmp_path, capsys, command):
+@pytest.mark.parametrize("only", ["duel, rewards", "duel,rewards,"])
+def test_only_takes_spaces_after_commas(tmp_path, monkeypatch, only):
+    ran = []
+    monkeypatch.setattr(cli, "run", lambda keys, cfg, out: ran.append(keys))
+    cli.main(["run", "--only", only, "--out", str(tmp_path)])
+    assert ran == [["duel", "rewards"]]
+
+
+@pytest.mark.parametrize("only", ["", " , "])
+def test_an_empty_only_list_is_an_error(tmp_path, capsys, monkeypatch, only):
+    monkeypatch.setattr(cli, "run", lambda *_: pytest.fail("ran experiments"))
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["run", "--only", only, "--out", str(tmp_path / "x")])
+    assert stop.value.code == 2 and "names no experiment" in capsys.readouterr().err
+
+
+def test_figures_skip_what_has_no_csv(tmp_path, capsys):
+    for name in ("duel.csv", "loops_circles.csv"):
+        shutil.copy(ROOT / "results" / name, tmp_path)
+    cli.main(["figures", "--out", str(tmp_path)])
+    drawn = sorted(p.name for p in (tmp_path / "figures").iterdir())
+    assert drawn == ["duel.png", "duel_all.png"]
+    assert capsys.readouterr().out.splitlines() == [
+        "gap_curves: skipped, main_curves.csv is missing",
+        "learning_rate: skipped, learning_rate.csv is missing",
+        "loops: skipped, loops.csv is missing",
+        "unseen: skipped, unseen.csv is missing",
+        "figures written to figures/",
+    ]
+
+
+def test_report_skips_what_has_no_csv(tmp_path, capsys):
     shutil.copy(ROOT / "results" / "duel.csv", tmp_path)
+    readme = tmp_path / "README.md"
+    markers = "<!-- results:{} -->\nold\n<!-- /results -->\n"
+    readme.write_text(markers.format("learners") + markers.format("duel"), encoding="utf-8")
+    cli.main(["report", "--out", str(tmp_path), "--readme", str(readme)])
+    body = readme.read_text(encoding="utf-8")
+    assert body.startswith(markers.format("learners") + "<!-- results:duel -->\n| Board |")
+    summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert [x for x in summary.splitlines() if x.startswith("## ")] == ["## duel"]
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == len(report.SECTIONS) and lines[-1] == "summary.md written"
+    assert "learners: skipped, main.csv is missing" in lines
+    assert "reproduce: skipped, reproduce.csv is missing" in lines
+
+
+@pytest.mark.parametrize("command", ["report", "figures"])
+def test_results_that_give_nothing_are_an_error(tmp_path, capsys, command):
+    shutil.copy(ROOT / "results" / "unseen_seconds.csv", tmp_path)
     with pytest.raises(SystemExit) as stop:
         cli.main([command, "--out", str(tmp_path)])
+    assert stop.value.code == 2 and "nothing to make" in capsys.readouterr().err
+    assert [p.name for p in tmp_path.iterdir()] == ["unseen_seconds.csv"]
+
+
+def test_a_missing_readme_is_an_error_and_nothing_is_written(tmp_path, capsys):
+    shutil.copy(ROOT / "results" / "duel.csv", tmp_path)
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["report", "--out", str(tmp_path), "--readme", str(tmp_path / "no.md")])
     assert stop.value.code == 2 and "file not found" in capsys.readouterr().err
+    assert [p.name for p in tmp_path.iterdir()] == ["duel.csv"]

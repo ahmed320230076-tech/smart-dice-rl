@@ -574,8 +574,6 @@ def td_table(out: Path) -> str:
 
 
 def reproduce_table(out: Path) -> str:
-    if not (out / "reproduce.csv").exists():
-        return "Not run (quick settings)."
     df = _read(out, "reproduce", dtype=str)
     rows = [
         [r.quantity, r.notebook, r.now, "yes" if r.match == "1" else "no"] for r in df.itertuples()
@@ -607,10 +605,21 @@ SECTIONS = {
 }
 
 
-def write_report(out: Path, readme: Path | None = None) -> None:
-    """Write summary.md. With a README, replace the text between its results markers."""
+def write_report(out: Path, readme: Path | None = None) -> bool:
+    """Write summary.md. With a README, replace the text between its results markers.
+
+    A table whose CSV files are missing is left out, and its place in the README stays as it is.
+    False, and nothing is written, if there is no table at all.
+    """
     out = Path(out)
-    tables = {name: make(out) for name, make in SECTIONS.items()}
+    tables = {}
+    for name, make in SECTIONS.items():
+        try:
+            tables[name] = make(out)
+        except FileNotFoundError as error:  # that experiment has not been run
+            print(f"{name}: skipped, {Path(error.filename).name} is missing")
+    if not tables:
+        return False
     text = "# Result tables\n\nGenerated from the CSV files by `smartdice report`.\n\n"
     text += DEFINITIONS + "\n"
     text += "".join(f"\n## {name}\n\n{table}\n" for name, table in tables.items())
@@ -622,3 +631,4 @@ def write_report(out: Path, readme: Path | None = None) -> None:
             body = re.sub(pattern, lambda m, t=table: f"{m[1]}{t}\n{m[2]}", body, flags=re.DOTALL)
         readme.write_text(body, encoding="utf-8", newline="\n")
     print("summary.md written")
+    return True

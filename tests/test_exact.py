@@ -233,6 +233,16 @@ def test_safe_board_drops_looping_boards():
         assert play(board, exact.value_iteration(board).argmax(1)).success
 
 
+def test_safe_board_skips_a_board_that_circles():
+    def finishes(board):
+        return play(board, exact.value_iteration(board).argmax(1)).success
+
+    rng = random.Random(24)  # with this seed perfect play circles on the first board
+    first, second = (random_board(100, 8, 8, rng) for _ in range(2))
+    assert not finishes(first) and finishes(second)
+    assert exact.safe_board(100, 8, 8, random.Random(24)) == second
+
+
 def test_random_dice_without_a_choice_is_the_random_player():
     board = BOARDS[50]
     uniform = np.full((50, 6), 1 / 6)

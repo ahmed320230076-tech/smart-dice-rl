@@ -86,7 +86,11 @@ def main(argv=None) -> None:
     out = args.out or Path("results_quick" if args.quick else "results")
 
     if args.command == "run":
-        keys = args.only.split(",") if args.only else list(EXPERIMENTS)
+        keys = list(EXPERIMENTS)
+        if args.only is not None:
+            keys = [key.strip() for key in args.only.split(",") if key.strip()]
+            if not keys:
+                parser.error("--only names no experiment")
         unknown = sorted(set(keys) - set(EXPERIMENTS))
         if unknown:
             parser.error(f"unknown experiment(s): {', '.join(unknown)}")
@@ -96,17 +100,18 @@ def main(argv=None) -> None:
         return
     if not out.is_dir() or not any(out.glob("*.csv")):  # checked first, so nothing is created
         parser.error(f"no results in {out}; run `smartdice run` first")
-    try:
-        if args.command == "figures":
-            from .plots import make_figures
+    if args.command == "figures":
+        from .plots import make_figures
 
-            make_figures(out)
-        else:
-            from .report import write_report
+        made = make_figures(out)
+    else:
+        from .report import write_report
 
-            write_report(out, args.readme)
-    except FileNotFoundError as error:  # only some of the experiments have been run
-        parser.error(f"file not found: {error.filename}; has `smartdice run` finished?")
+        if args.readme and not args.readme.is_file():
+            parser.error(f"file not found: {args.readme}")
+        made = write_report(out, args.readme)
+    if not made:  # none of the CSV files that are there is enough for anything
+        parser.error(f"nothing to make from {out}; has `smartdice run` finished?")
 
 
 if __name__ == "__main__":

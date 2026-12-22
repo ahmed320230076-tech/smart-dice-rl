@@ -5,7 +5,16 @@ import numpy as np
 import pytest
 
 from smartdice.board import BOARDS, Board, random_board, transition
-from smartdice.duel import DRAW, LOSS, WIN, AgainstGame, Duel, self_play, train_against
+from smartdice.duel import (
+    DRAW,
+    LOSS,
+    WIN,
+    AgainstGame,
+    Duel,
+    SelfPlayGame,
+    self_play,
+    train_against,
+)
 
 SMALL = Board("small", 16, {3: 9, 6: 12}, {11: 2, 14: 5})
 
@@ -200,6 +209,19 @@ def test_train_against(duel50):
     rule = duel50.rule_player(0.2)
     assert duel50.match(learned, rule).first > 0.9
     assert run.q.shape == (2500, 6) and set(np.unique(run.log[:, 0] > 0)) <= {False, True}
+
+
+def test_a_self_play_game_nobody_wins_ends_at_the_cap(duel50):
+    game = SelfPlayGame(duel50)
+    assert game.max_moves == BOARDS[50].n  # n // 2 moves for each of the two players
+    game.reset()
+    moves, over = 0, False
+    while not over and moves <= game.max_moves:
+        die = next(d for d in range(1, 7) if duel50.move(game.me, game.other, d)[0] < 50)
+        _, reward, terminated, over = game.step(die - 1)
+        assert reward == 0 and not terminated
+        moves += 1
+    assert over and moves == 50
 
 
 def test_self_play_learns_the_solved_values():

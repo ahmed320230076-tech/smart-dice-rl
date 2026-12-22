@@ -1,0 +1,12 @@
+{
+  "python": "3.13.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "matplotlib": "3.11.2",
+  "gymnasium": "1.4.0",
+  "torch": "2.16.0",
+  "stable-baselines3": "2.9.2",
+  "os": "Windows",
+  "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "torch_threads": 1
+}

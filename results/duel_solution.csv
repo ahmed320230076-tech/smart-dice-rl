@@ -1,0 +1,4 @@
+board,first_player,plies,win,loss,draw,reachable
+30,wins,5,602,239,0,484
+50,draw,0,1462,867,72,1442
+100,draw,0,5629,4139,33,6717

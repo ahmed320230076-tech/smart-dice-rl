@@ -1,0 +1,34 @@
+quantity,notebook,now,match
+board 30: fewest moves (BFS),3,3,1
+board 30: moves of value iteration,3,3,1
+board 30: reward of value iteration,140,140,1
+board 30: path of value iteration,1 12 24 30,1 12 24 30,1
+board 50: fewest moves (BFS),5,5,1
+board 50: moves of value iteration,6,6,1
+board 50: reward of value iteration,158,158,1
+board 50: path of value iteration,1 15 17 27 39 44 50,1 15 17 27 39 44 50,1
+board 100: fewest moves (BFS),9,9,1
+board 100: moves of value iteration,12,12,1
+board 100: reward of value iteration,194,194,1
+board 100: path of value iteration,1 6 12 25 42 43 54 58 64 70 81 97 100,1 6 12 25 42 43 54 58 64 70 81 97 100,1
+demo agent after 5 episodes,"8 moves, 156, 1 2 15 20 27 39 42 45 50","8 moves, 156, 1 2 15 20 27 39 42 45 50",1
+demo agent after 10 episodes,"6 moves, 158, 1 15 20 27 39 45 50","6 moves, 158, 1 15 20 27 39 45 50",1
+demo agent after 20 episodes,"6 moves, 158, 1 15 18 27 39 45 50","6 moves, 158, 1 15 18 27 39 45 50",1
+demo agent after 40 episodes,"6 moves, 158, 1 15 18 27 39 44 50","6 moves, 158, 1 15 18 27 39 44 50",1
+demo agent after 1500 episodes,"6 moves, 158, 1 15 20 27 39 44 50","6 moves, 158, 1 15 20 27 39 44 50",1
+"board 30: expected rolls, random dice",14.3,14.3,1
+board 30: TD(0) value of square 1,25.3,25.3,1
+board 30: exact value of square 1,26.8,26.8,1
+"board 50: expected rolls, random dice",17.8,17.8,1
+board 50: TD(0) value of square 1,23.0,23.0,1
+board 50: exact value of square 1,23.2,23.2,1
+"board 100: expected rolls, random dice",38.0,38.0,1
+board 100: TD(0) value of square 1,-2.8,-2.8,1
+board 100: exact value of square 1,-2.4,-2.4,1
+"board change, % of optimum right after the change, old table",8,8,1
+"board change, % of optimum right after the change, empty table",-7,-7,1
+"board change, % of optimum after 300 episodes, old table",88,88,1
+"board change, % of optimum after 300 episodes, empty table",95,95,1
+trap board: first 13 squares of the learned path,1 9 16 2 9 16 2 9 16 2 9 16 2,1 9 16 2 9 16 2 9 16 2 9 16 2,1
+boards of 400 whose perfect player never finishes,18,18,1
+mean fewest moves on the 200 unseen boards,5.93,5.93,1

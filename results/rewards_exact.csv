@@ -1,0 +1,11 @@
+board,design,finishes,moves,fewest
+Board 100,Initial,1,12,9
+Board 100,Step cost,1,9,9
+Board 100,Sparse,1,9,9
+Board 100,Potential shaping,1,9,9
+Board 100,Naive progress,0,,9
+Trap,Initial,0,,4
+Trap,Step cost,1,4,4
+Trap,Sparse,1,4,4
+Trap,Potential shaping,1,4,4
+Trap,Naive progress,0,,4

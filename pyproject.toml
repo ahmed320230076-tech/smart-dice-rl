@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "smartdice"
 version = "0.1.0"
 description = "Snakes and ladders with a chosen die: reinforcement learning with an answer key"
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = ["numpy", "pandas", "matplotlib", "gymnasium"]

@@ -1,0 +1,21 @@
+board,design,rate,seeds,win_share,mean_moves,shortest_share,settled_share,median_until,median_until_within_3
+Board 100,Initial,0.2,30,1,11.73333333,0,0,,776
+Board 100,Initial,1,30,1,12,0,0,,1720
+Board 100,Step cost,0.2,30,1,9.233333333,0.7666666667,0.7666666667,8776,3536
+Board 100,Step cost,1,30,1,9,1,1,2816,1012
+Board 100,Sparse,0.2,30,1,9.266666667,0.7333333333,0.7333333333,6736,1136
+Board 100,Sparse,1,30,1,9,1,1,3536,1048
+Board 100,Potential shaping,0.2,30,1,9,1,1,10216,424
+Board 100,Potential shaping,1,30,1,9,1,1,2608,664
+Board 100,Naive progress,0.2,30,0,,0,0,,
+Board 100,Naive progress,1,30,0,,0,0,,
+Trap,Initial,0.2,30,0,,0,0,,
+Trap,Initial,1,30,0,,0,0,,
+Trap,Step cost,0.2,30,1,4,1,1,344,116
+Trap,Step cost,1,30,1,4,1,1,196,96
+Trap,Sparse,0.2,30,1,4,1,1,376,96
+Trap,Sparse,1,30,1,4,1,1,200,96
+Trap,Potential shaping,0.2,30,1,4,1,1,388,96
+Trap,Potential shaping,1,30,1,4,1,1,188,96
+Trap,Naive progress,0.2,30,0,,0,0,,
+Trap,Naive progress,1,30,0,,0,0,,

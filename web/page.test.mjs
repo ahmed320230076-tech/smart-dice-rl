@@ -51,11 +51,12 @@ async function open() {
   child = spawn(browser, [...flags, "about:blank"], { stdio: "ignore" });
   const portFile = join(profile, "DevToolsActivePort");
   let lines = [];
-  for (let i = 0; i < 300 && lines.length < 2; i++) {
+  // Up to a minute: on a fresh computer the first start of a browser can be very slow.
+  for (let i = 0; i < 1200 && lines.length < 2; i++) {
     await sleep(50);
     if (existsSync(portFile)) lines = readFileSync(portFile, "utf8").trim().split("\n");
   }
-  assert.equal(lines.length, 2, "the browser did not start");
+  assert.equal(lines.length, 2, `the browser did not start (exit code ${child.exitCode})`);
   socket = new WebSocket(`ws://127.0.0.1:${lines[0]}${lines[1]}`);
   await new Promise((resolve, reject) => Object.assign(socket, { onopen: resolve, onerror: reject, onmessage: receive }));
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
@@ -131,7 +132,7 @@ const pawnSquare = () => run(`{
   const inside = (b) => x > b.left && x < b.right && y > b.top && y < b.bottom;
   1 + [...document.querySelectorAll("#board .cell")].findIndex((cell) => inside(cell.getBoundingClientRect())) }`);
 
-describe("the page in a browser", { skip: browser ? false : missing, timeout: 60000 }, () => {
+describe("the page in a browser", { skip: browser ? false : missing, timeout: 180000 }, () => {
   before(async () => { await open(); await view(1200); });
   after(close);
 

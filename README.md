@@ -1,5 +1,7 @@
 # Smart dice
 
+[![tests](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 Snakes and ladders, except that you choose the number on the die. Five reinforcement learning (RL)
 algorithms learn the three boards from my course easily: all 225 trained agents win. So winning does
 not show which of them are good.

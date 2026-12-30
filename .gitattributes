@@ -3,3 +3,5 @@
 *.npz binary
 # the course notebook is kept byte for byte
 notebooks/*.ipynb -text
+# GitHub should not count the old notebook as code of this project
+*.ipynb linguist-documentation

@@ -801,11 +801,17 @@ def test_limitations():
     assert "learning_rate=1e-3, n_steps=128, batch_size=128, n_epochs=8, ent_coef=0.05" in notebook
 
 
+def linked_file(target):
+    """What a link of the README leads to. The badge leads to a page on GitHub, made from a file."""
+    name = target.removeprefix("../../actions/workflows/").removesuffix("/badge.svg")
+    return ROOT / (target if name == target else f".github/workflows/{name}")
+
+
 def test_links_and_license():
     links = re.findall(r"\]\(([^)]+)\)", README)
     assert len(links) >= 10
     for link in links:
-        assert (ROOT / link).is_file(), link
+        assert linked_file(link).is_file(), link
     assert source("LICENSE").startswith("MIT License")
     says(
         "This began as a course project. The original notebook is in "
